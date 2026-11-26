@@ -1,0 +1,49 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/">Факультатив</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                <li class="nav-item"><a class="nav-link" href="/courses">Каталог курсов</a></li>
+                <sec:authorize access="hasRole('ADMIN')">
+                    <li class="nav-item"><a class="nav-link" href="/students">Студенты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/teachers">Преподаватели</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/enrollments">Записи и оценки</a></li>
+                </sec:authorize>
+                <sec:authorize access="hasRole('TEACHER')">
+                    <li class="nav-item"><a class="nav-link" href="/teacher/courses">Мои курсы (преподаватель)</a></li>
+                </sec:authorize>
+                <sec:authorize access="hasRole('USER')">
+                    <li class="nav-item"><a class="nav-link" href="/enroll">Записаться на курс</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/my">Мои курсы и оценки</a></li>
+                </sec:authorize>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <sec:authorize access="isAnonymous()">
+                    <a href="/login" class="btn btn-outline-light btn-sm">Войти</a>
+                    <a href="/register" class="btn btn-primary btn-sm">Регистрация</a>
+                </sec:authorize>
+                <sec:authorize access="isAuthenticated()">
+                    <form method="post" action="/logout" class="m-0">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Выйти [<sec:authentication property="name"/>]</button>
+                    </form>
+                </sec:authorize>
+            </div>
+        </div>
+    </div>
+</nav>
+<c:if test="${not empty flash}">
+    <div class="container">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <c:out value="${flash}"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+        </div>
+    </div>
+</c:if>
