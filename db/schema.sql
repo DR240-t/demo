@@ -1,8 +1,4 @@
---
--- PostgreSQL database dump
---
 
-\restrict Ga8SQ3jRSofl4lCrJeptXwMFW52xCfuMGru4TcvfbNgRAsvSly3DoykIesVRuDd
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
