@@ -31,10 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/** Серверная валидация: невалидные данные возвращают форму с ошибками, бизнес-логика не вызывается. */
 class ValidationMvcTest extends AbstractMvcTest {
-
-    // ------------------------------------------------------------ регистрация
 
     @Test
     @DisplayName("Регистрация: короткий логин, неверный email и короткий пароль дают ошибки у полей")
@@ -114,8 +111,6 @@ class ValidationMvcTest extends AbstractMvcTest {
 
         verify(userService).register(any(RegisterForm.class));
     }
-
-    // ------------------------------------------------------------ формы администратора
 
     @Test
     @WithMockUser(roles = "ADMIN")
@@ -219,8 +214,6 @@ class ValidationMvcTest extends AbstractMvcTest {
 
         verify(enrollmentService, never()).adminUpdate(anyLong(), any(), any());
     }
-
-    // ------------------------------------------------------------ кабинет преподавателя
 
     private Teacher prepareTeacherAndCourse() {
         Teacher t = new Teacher();

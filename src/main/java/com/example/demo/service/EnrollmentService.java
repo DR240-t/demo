@@ -62,7 +62,6 @@ public class EnrollmentService {
         enrollmentRepository.deleteById(id);
     }
 
-    /** Запись студента на курс: курс должен существовать, запись открыта, дубликаты запрещены. */
     public Enrollment enrollStudent(Long studentId, Long courseId) {
         studentRepository.findById(studentId)
                 .orElseThrow(() -> new RuntimeException("Студент не найден: " + studentId));
@@ -124,9 +123,6 @@ public class EnrollmentService {
         return sameThemeCourses;
     }
 
-    // ---------- оценки (архив) ----------
-
-    /** Преподаватель ставит оценку: запись переходит active -> passed, оценка попадает в архив (grades). */
     @Transactional
     public void gradeByTeacher(Long teacherId, Long enrollmentId, int value) {
         Enrollment e = getById(enrollmentId);
@@ -153,7 +149,6 @@ public class EnrollmentService {
         enrollmentRepository.save(e);
     }
 
-    /** Админ меняет статус/оценку записи. passed требует оценку; active удаляет оценку из архива. */
     @Transactional
     public void adminUpdate(Long enrollmentId, String status, Integer grade) {
         Enrollment e = getById(enrollmentId);
@@ -182,8 +177,6 @@ public class EnrollmentService {
     public Optional<Grade> getGrade(Long enrollmentId) {
         return gradeRepository.findByEnrollmentId(enrollmentId);
     }
-
-    // ---------- строки для отображения ----------
 
     public List<EnrollmentRow> rowsAll() {
         return toRows(enrollmentRepository.findAll());

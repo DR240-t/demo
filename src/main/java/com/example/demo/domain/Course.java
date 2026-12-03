@@ -24,7 +24,6 @@ public class Course {
     @Size(max = 100, message = "Тема не длиннее 100 символов")
     private String theme;
 
-    /** Последний день записи на курс (null = без ограничения). */
     private java.time.LocalDate enrollUntil;
 
     public Course() {}

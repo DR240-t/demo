@@ -45,7 +45,6 @@ public class CourseService {
         return repository.findByTeacherId(teacherId);
     }
 
-    /** Курс, который принадлежит этому преподавателю; иначе 403. */
     public Course getOwned(Long courseId, Long teacherId) {
         Course c = getById(courseId);
         if (c.getTeacherId() == null || !c.getTeacherId().equals(teacherId)) {

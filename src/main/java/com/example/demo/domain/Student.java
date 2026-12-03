@@ -24,7 +24,6 @@ public class Student {
     @Size(max = 100, message = "Email не длиннее 100 символов")
     private String email;
 
-    /** Учётная запись, к которой привязан студент (может быть null у студентов, созданных админом). */
     private Long userId;
 
     public Student() {}

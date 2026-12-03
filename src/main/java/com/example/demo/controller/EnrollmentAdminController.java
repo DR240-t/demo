@@ -15,7 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Map;
 
-/** Админ: все записи на курсы и оценки (архив). */
 @Controller
 @RequestMapping("/enrollments")
 public class EnrollmentAdminController {

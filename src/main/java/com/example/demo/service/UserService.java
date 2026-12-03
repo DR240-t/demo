@@ -41,7 +41,6 @@ public class UserService {
         return userRepository.existsByEmail(normalizeEmail(email));
     }
 
-    /** Добавляет в BindingResult ошибки "логин/email уже заняты" (если поля сами по себе корректны). */
     public void rejectIfTaken(String username, String email, BindingResult result) {
         if (!result.hasFieldErrors("username") && username != null && usernameTaken(username)) {
             result.rejectValue("username", "taken", "Пользователь с таким логином уже существует");
@@ -51,7 +50,6 @@ public class UserService {
         }
     }
 
-    /** Создаёт учётную запись с паролем в BCrypt и указанной ролью (ROLE_USER / ROLE_TEACHER / ROLE_ADMIN). */
     @Transactional
     public User createAccount(String username, String email, String rawPassword, String roleName) {
         Role role = roleRepository.findByName(roleName)
@@ -66,7 +64,6 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    /** Регистрация: учётная запись с ролью ROLE_USER + профиль студента, привязанный к ней. */
     @Transactional
     public void register(RegisterForm form) {
         User saved = createAccount(form.getUsername(), form.getEmail(), form.getPassword(), "ROLE_USER");
@@ -86,7 +83,6 @@ public class UserService {
         return userRepository.findByUsername(username);
     }
 
-    /** Студент, привязанный к текущему пользователю (по логину). */
     public Optional<Student> findStudentByUsername(String username) {
         return userRepository.findByUsername(username)
                 .flatMap(u -> studentService.findByUserId(u.getId()));

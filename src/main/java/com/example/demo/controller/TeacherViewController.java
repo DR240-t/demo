@@ -17,7 +17,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Map;
 
-/** Админ: преподаватели (вместе с учётными записями). */
 @Controller
 @RequestMapping("/teachers")
 public class TeacherViewController {
@@ -90,7 +89,6 @@ public class TeacherViewController {
         return "redirect:/teachers";
     }
 
-    /** Создать учётную запись для преподавателя, у которого её ещё нет. */
     @PostMapping("/{id}/account")
     public String attachAccount(@PathVariable Long id,
                                 @Valid @ModelAttribute("accountForm") AccountForm accountForm,

@@ -7,7 +7,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
-/** Форма курса (админ и преподаватель). */
 public class CourseForm {
 
     @NotBlank(message = "Введите название курса")
@@ -24,7 +23,6 @@ public class CourseForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate enrollUntil;
 
-    /** Заполняется в форме админа; у преподавателя подставляется автоматически. */
     private Long teacherId;
 
     public String getTitle() { return title; }

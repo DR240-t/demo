@@ -19,7 +19,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** REST API (/api/**): JSON, права доступа и валидация тела запроса. */
 class RestApiMvcTest extends AbstractMvcTest {
 
     @Test

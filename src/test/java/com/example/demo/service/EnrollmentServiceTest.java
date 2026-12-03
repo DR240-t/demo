@@ -28,7 +28,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** Unit-тесты бизнес-логики записи на курсы и оценок. Репозитории замоканы, БД не нужна. */
 @ExtendWith(MockitoExtension.class)
 class EnrollmentServiceTest {
 
@@ -43,8 +42,6 @@ class EnrollmentServiceTest {
 
     @InjectMocks
     private EnrollmentService service;
-
-    // ------------------------------------------------------------ вспомогательные фабрики
 
     private static Course course(Long id, String theme, LocalDate enrollUntil) {
         Course c = new Course();
@@ -63,8 +60,6 @@ class EnrollmentServiceTest {
         e.setStatus(status);
         return e;
     }
-
-    // ------------------------------------------------------------ запись на курс
 
     @Test
     @DisplayName("Запись: создаётся запись со статусом active и сегодняшней датой")
@@ -143,8 +138,6 @@ class EnrollmentServiceTest {
         verify(enrollmentRepository, never()).save(any());
     }
 
-    // ------------------------------------------------------------ рекомендации
-
     @Test
     @DisplayName("Рекомендации: та же тема, без текущего курса, без уже выбранных и без закрытых")
     void getRecommendations_filtersCourses() {
@@ -171,8 +164,6 @@ class EnrollmentServiceTest {
 
         verify(courseRepository, never()).findByTheme(any());
     }
-
-    // ------------------------------------------------------------ оценка преподавателем
 
     @Test
     @DisplayName("Оценка: запись переходит в passed, оценка попадает в архив с сегодняшней датой")
@@ -240,8 +231,6 @@ class EnrollmentServiceTest {
         assertEquals("active", e.getStatus());
     }
 
-    // ------------------------------------------------------------ правка записи админом
-
     @Test
     @DisplayName("Админ: статус passed без оценки не принимается")
     void adminUpdate_passedWithoutGrade_throws() {
@@ -297,8 +286,6 @@ class EnrollmentServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.adminUpdate(10L, "cancelled", null));
     }
-
-    // ------------------------------------------------------------ строки для отображения
 
     @Test
     @DisplayName("Строки кабинета: имя студента, название курса и оценка из архива собираются вместе")

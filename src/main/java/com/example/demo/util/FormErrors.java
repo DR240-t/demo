@@ -6,7 +6,6 @@ import org.springframework.validation.FieldError;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Превращает ошибки валидации в Map "поле -> сообщение" для вывода рядом с полями в JSP. */
 public final class FormErrors {
 
     private FormErrors() {

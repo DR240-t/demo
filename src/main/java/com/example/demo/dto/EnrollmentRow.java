@@ -2,7 +2,6 @@ package com.example.demo.dto;
 
 import java.time.LocalDate;
 
-/** Строка для отображения записи: студент, курс, статус и оценка из архива. */
 public class EnrollmentRow {
     private Long id;
     private Long studentId;

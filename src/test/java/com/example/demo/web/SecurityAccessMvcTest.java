@@ -18,10 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/** Разграничение прав: гость, студент, преподаватель, администратор. */
 class SecurityAccessMvcTest extends AbstractMvcTest {
-
-    // ------------------------------------------------------------ гость
 
     @Test
     @DisplayName("Гость открывает главную, вход, регистрацию и каталог")
@@ -68,8 +65,6 @@ class SecurityAccessMvcTest extends AbstractMvcTest {
         verify(courseService, never()).createFromForm(any(), any());
     }
 
-    // ------------------------------------------------------------ студент (ROLE_USER)
-
     @Test
     @WithMockUser(roles = "USER")
     @DisplayName("Студент получает 403 на страницах админ-панели")
@@ -103,8 +98,6 @@ class SecurityAccessMvcTest extends AbstractMvcTest {
         mockMvc.perform(get("/teacher/courses")).andExpect(status().isForbidden());
     }
 
-    // ------------------------------------------------------------ преподаватель (ROLE_TEACHER)
-
     @Test
     @WithMockUser(roles = "TEACHER")
     @DisplayName("Преподаватель не открывает админ-панель и сценарий записи студента")
@@ -113,8 +106,6 @@ class SecurityAccessMvcTest extends AbstractMvcTest {
             mockMvc.perform(get(url)).andExpect(status().isForbidden());
         }
     }
-
-    // ------------------------------------------------------------ администратор (ROLE_ADMIN)
 
     @Test
     @WithMockUser(roles = "ADMIN")
@@ -148,8 +139,6 @@ class SecurityAccessMvcTest extends AbstractMvcTest {
         mockMvc.perform(get("/enroll")).andExpect(status().isForbidden());
         mockMvc.perform(get("/my")).andExpect(status().isForbidden());
     }
-
-    // ------------------------------------------------------------ CSRF
 
     @Test
     @WithMockUser(roles = "ADMIN")

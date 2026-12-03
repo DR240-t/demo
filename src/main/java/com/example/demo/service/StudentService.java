@@ -31,7 +31,6 @@ public class StudentService {
         return repository.save(s);
     }
 
-    /** REST-обновление: связь с учётной записью не теряется. */
     public Student update(Student s) {
         if (s.getId() != null) {
             repository.findById(s.getId()).ifPresent(old -> s.setUserId(old.getUserId()));
@@ -39,7 +38,6 @@ public class StudentService {
         return repository.save(s);
     }
 
-    /** Обновление из формы админа: меняются только имя, фамилия и email. */
     public Student updateDetails(Long id, Student form) {
         Student s = getById(id);
         s.setFirstName(form.getFirstName().trim());
@@ -48,7 +46,6 @@ public class StudentService {
         return repository.save(s);
     }
 
-    /** Удаляет студента (его записи удаляются каскадом в БД) вместе с его учётной записью. */
     @Transactional
     public void delete(Long id) {
         Optional<Student> s = repository.findById(id);
@@ -60,7 +57,6 @@ public class StudentService {
         return repository.existsByEmail(email);
     }
 
-    /** true, если email занят другим студентом (не тем, у которого id = selfId). */
     public boolean emailTakenByOther(String email, Long selfId) {
         return repository.findByEmail(email.trim())
                 .map(other -> !other.getId().equals(selfId))
@@ -71,10 +67,6 @@ public class StudentService {
         return repository.findByUserId(userId);
     }
 
-    /**
-     * Создаёт профиль студента для нового пользователя.
-     * Если админ раньше уже завёл студента с таким email (без учётной записи), профиль привязывается к нему.
-     */
     public Student createProfile(Long userId, String firstName, String lastName, String email) {
         Optional<Student> existing = repository.findByEmail(email);
         if (existing.isPresent()) {

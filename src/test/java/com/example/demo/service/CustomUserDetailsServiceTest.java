@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-/** Загрузка пользователя для Spring Security: логин, хеш пароля, роли и признак блокировки. */
 @ExtendWith(MockitoExtension.class)
 class CustomUserDetailsServiceTest {
 

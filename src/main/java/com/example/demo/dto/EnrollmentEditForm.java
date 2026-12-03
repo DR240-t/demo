@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
-/** Редактирование записи администратором: статус и оценка. */
 public class EnrollmentEditForm {
 
     @NotBlank(message = "Выберите статус")

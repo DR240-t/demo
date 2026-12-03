@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Личный кабинет студента: текущие курсы и архив с оценками. */
 @Controller
 public class MyController {
 

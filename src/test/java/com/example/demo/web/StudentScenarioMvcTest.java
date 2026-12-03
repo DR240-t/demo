@@ -23,7 +23,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/** Основной сценарий авторизованного пользователя: запись на курс и личный кабинет. */
 class StudentScenarioMvcTest extends AbstractMvcTest {
 
     private static Student student(Long id) {

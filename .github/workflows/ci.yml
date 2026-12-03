@@ -11,9 +11,23 @@ on:
       - master
 
 jobs:
-  checkout-and-setup:
-    name: Checkout & Setup
+  build-and-test:
+    name: Build & Test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: demo
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d demo"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,41 +47,23 @@ jobs:
           java -version
           ./gradlew --version
 
-  build-and-test:
-    name: Build & Test
-    needs: checkout-and-setup
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
+      - name: Initialize database schema
         env:
-          POSTGRES_DB: demo
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup JDK 24
-        uses: actions/setup-java@v4
-        with:
-          java-version: "24"
-          distribution: "temurin"
-          cache: "gradle"
-
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
+          PGPASSWORD: postgres
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          psql -h localhost -p 5432 -U postgres -d demo -v ON_ERROR_STOP=1 -f db/schema.sql
 
       - name: Build and run tests
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/demo
           SPRING_DATASOURCE_USERNAME: postgres
           SPRING_DATASOURCE_PASSWORD: postgres
-        run: ./gradlew test -PnoE2e --no-daemon
+        run: ./gradlew test -PnoE2e --no-daemon --stacktrace
+
+      - name: Upload test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/reports/tests/test/

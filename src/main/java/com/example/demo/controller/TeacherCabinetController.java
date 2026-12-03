@@ -20,7 +20,6 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.Map;
 
-/** Кабинет преподавателя: объявление записи на курс, список студентов, выставление оценок. */
 @Controller
 @RequestMapping("/teacher")
 public class TeacherCabinetController {
@@ -49,7 +48,6 @@ public class TeacherCabinetController {
         return "teacher-courses";
     }
 
-    /** Преподаватель объявляет запись на свой курс. */
     @PostMapping("/courses")
     public String createCourse(@Valid @ModelAttribute("form") CourseForm form,
                                BindingResult result,
@@ -79,7 +77,6 @@ public class TeacherCabinetController {
         return "teacher-course";
     }
 
-    /** Оценка: запись active -> passed, оценка сохраняется в архив (grades). */
     @PostMapping("/enrollments/{id}/grade")
     public String grade(@PathVariable Long id,
                         @Valid @ModelAttribute("gradeForm") GradeForm gradeForm,

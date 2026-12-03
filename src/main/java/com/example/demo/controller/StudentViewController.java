@@ -11,7 +11,6 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Админ: список студентов, добавление, редактирование, удаление. */
 @Controller
 @RequestMapping("/students")
 public class StudentViewController {

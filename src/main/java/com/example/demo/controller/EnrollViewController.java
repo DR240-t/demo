@@ -14,7 +14,6 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
-/** Запись на курс: студент всегда берётся из текущей учётной записи, выбрать чужого нельзя. */
 @Controller
 @RequestMapping("/enroll")
 public class EnrollViewController {

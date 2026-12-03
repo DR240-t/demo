@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Данные учётной записи (логин, email, пароль). */
 public class AccountForm {
 
     @NotBlank(message = "Введите логин")

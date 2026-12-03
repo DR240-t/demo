@@ -3,7 +3,6 @@ package com.example.demo.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Создание преподавателя вместе с его учётной записью. */
 public class TeacherCreateForm extends AccountForm {
 
     @NotBlank(message = "Введите имя")

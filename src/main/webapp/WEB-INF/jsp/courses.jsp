@@ -23,7 +23,6 @@
 
     <sec:authorize access="isAnonymous()">
         <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span>Каталог можно смотреть без входа. Чтобы записаться на курс, войдите или зарегистрируйтесь.</span>
             <span class="text-nowrap">
                 <a href="/login" class="btn btn-primary btn-sm">Войти</a>
                 <a href="/register" class="btn btn-success btn-sm">Регистрация</a>

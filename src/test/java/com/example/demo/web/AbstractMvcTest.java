@@ -22,11 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
-/**
- * Основа интеграционных тестов Controller-слоя (Spring MockMvc + Spring Security).
- * Сервисы заменены Mockito-заглушками, поэтому проверяется именно слой контроллеров, фильтры безопасности и валидация.
- * Контекст приложения поднимается целиком, поэтому PostgreSQL из application.properties должен быть доступен.
- */
 @Tag("integration")
 @SpringBootTest
 abstract class AbstractMvcTest {
@@ -52,11 +47,10 @@ abstract class AbstractMvcTest {
     @BeforeEach
     void setUpMockMvc() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
-                .apply(springSecurity())   // подключает цепочку фильтров Spring Security
+                .apply(springSecurity())
                 .build();
     }
 
-    /** Проверяет, что в модели есть карта ошибок валидации с сообщениями для указанных полей. */
     protected static ResultMatcher hasErrorsFor(String... fields) {
         return result -> {
             Object errors = result.getModelAndView().getModel().get("errors");

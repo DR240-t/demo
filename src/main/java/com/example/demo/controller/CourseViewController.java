@@ -14,7 +14,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 
-/** Каталог курсов (чтение — всем) и управление курсами (админ). */
 @Controller
 @RequestMapping("/courses")
 public class CourseViewController {
@@ -77,7 +76,6 @@ public class CourseViewController {
                          RedirectAttributes ra) {
         Course existing = courseService.getById(id);
         checkTeacher(form, result);
-        // прошедшую дату можно оставить как есть (курс просто закрыт), но нельзя выставить новую прошедшую
         if (form.getEnrollUntil() != null
                 && form.getEnrollUntil().isBefore(LocalDate.now())
                 && !form.getEnrollUntil().equals(existing.getEnrollUntil())) {

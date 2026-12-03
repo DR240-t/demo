@@ -32,16 +32,6 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * End-to-End тесты: настоящий браузер (Chromium) ходит по сайту так, как это делает человек.
- * <p>
- * Приложение запускается самим тестом на случайном порту и использует БД из application.properties
- * (PostgreSQL должен быть запущен, схема создана). Тестовые данные (пользователь, курс) создаются
- * в начале и удаляются в конце, существующие данные не затрагиваются.
- * <p>
- * Запуск:   gradlew test                       (окно браузера скрыто)
- *           gradlew test -De2e.headed=true     (окно браузера видно)
- */
 @Tag("e2e")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -69,13 +59,10 @@ class PlaywrightE2ETest {
     private String username;
     private Course course;
 
-    // ---------------------------------------------------------------- подготовка / уборка
-
     @BeforeAll
     void setUp() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
 
-        // тестовый студент (через сервис, пароль хешируется BCrypt, как при обычной регистрации)
         username = "e2e_" + suffix;
         RegisterForm form = new RegisterForm();
         form.setUsername(username);
@@ -86,14 +73,12 @@ class PlaywrightE2ETest {
         form.setConfirmPassword(PASSWORD);
         userService.register(form);
 
-        // тестовый курс с открытой записью
         Course c = new Course();
         c.setTitle("E2E курс " + suffix);
         c.setDescription("Создан автотестом");
         c.setEnrollUntil(LocalDate.now().plusDays(30));
         course = courseRepository.save(c);
 
-        // браузер
         boolean headed = Boolean.getBoolean("e2e.headed");
         playwright = Playwright.create();
         browser = playwright.chromium().launch(new BrowserType.LaunchOptions()
@@ -109,7 +94,6 @@ class PlaywrightE2ETest {
         if (playwright != null) {
             playwright.close();
         }
-        // удаляем тестовые данные: студент (вместе с его записями), учётная запись, курс
         userRepository.findByUsername(username).ifPresent(u -> {
             studentRepository.findByUserId(u.getId()).ifPresent(s -> studentRepository.deleteById(s.getId()));
             userRepository.deleteById(u.getId());
@@ -121,7 +105,6 @@ class PlaywrightE2ETest {
 
     @BeforeEach
     void openBrowserContext() {
-        // новый контекст = чистый браузер без cookies, тесты не зависят друг от друга
         context = browser.newContext(new Browser.NewContextOptions().setLocale("ru-RU"));
         page = context.newPage();
         page.setDefaultTimeout(10_000);
@@ -132,12 +115,9 @@ class PlaywrightE2ETest {
         context.close();
     }
 
-    // ---------------------------------------------------------------- тесты
-
     @Test
     @DisplayName("Основной сценарий: главная -> вход -> запись на курс -> Мои курсы -> выход")
     void userCanLoginEnrollInCourseAndLogout() {
-        // 1. Главная страница и переход на страницу авторизации
         page.navigate(url("/"));
         assertThat(page.locator("h1")).containsText("Система записи на факультативы");
         assertThat(navLoginLink()).isVisible();
@@ -147,16 +127,14 @@ class PlaywrightE2ETest {
         assertThat(page).hasURL(Pattern.compile(".*/login(\\?.*)?$"));
         assertThat(page.locator("h3")).hasText("Вход");
 
-        // 2. Вход с валидными данными и проверка, что интерфейс изменился
         page.fill("input[name=username]", username);
         page.fill("input[name=password]", PASSWORD);
         page.click("form[action='/login'] button[type=submit]");
 
         assertThat(page).hasURL(Pattern.compile(".*/$"));
-        assertThat(navLogoutButton()).hasText("Выйти [" + username + "]");   // появилось имя пользователя
-        assertThat(navLoginLink()).hasCount(0);                                // кнопки «Войти» больше нет
+        assertThat(navLogoutButton()).hasText("Выйти [" + username + "]");
+        assertThat(navLoginLink()).hasCount(0);
 
-        // 3. Основной сценарий: выбираем курс в каталоге и записываемся
         page.locator("nav a[href='/courses']").click();
         Locator catalogRow = rowWithText(course.getTitle());
         assertThat(catalogRow).isVisible();
@@ -166,13 +144,11 @@ class PlaywrightE2ETest {
         page.click("form[action='/enroll'] button[type=submit]");
         assertThat(page.locator(".alert-success")).containsText("Вы записаны на курс");
 
-        // ... и проверяем, что запись появилась в личном кабинете
         page.locator("nav a[href='/my']").click();
         Locator myRow = rowWithText(course.getTitle());
         assertThat(myRow).isVisible();
         assertThat(myRow).containsText("Идёт обучение");
 
-        // 4. Выход из системы
         navLogoutButton().click();
         assertThat(page).hasURL(Pattern.compile(".*/login\\?logout$"));
         assertThat(page.locator(".alert-success")).containsText("Вы вышли из системы");
@@ -188,10 +164,9 @@ class PlaywrightE2ETest {
 
         Locator row = rowWithText(course.getTitle());
         assertThat(row).isVisible();
-        assertThat(row.locator("a[href^='/enroll']")).hasCount(0);   // ссылки на запись нет
-        assertThat(row.locator("a[href='/login']")).isVisible();       // вместо неё «Войти, чтобы записаться»
+        assertThat(row.locator("a[href^='/enroll']")).hasCount(0);
+        assertThat(row.locator("a[href='/login']")).isVisible();
 
-        // прямой переход на страницу записи ведёт на вход
         page.navigate(url("/enroll"));
         assertThat(page).hasURL(Pattern.compile(".*/login(\\?.*)?$"));
     }
@@ -207,7 +182,6 @@ class PlaywrightE2ETest {
         page.fill("input[name=password]", "123");
         page.fill("input[name=confirmPassword]", "123");
 
-        // отключаем проверку самого браузера (HTML5), чтобы форма дошла до сервера
         page.evaluate("document.getElementById('regForm').noValidate = true");
         page.click("#regForm button[type=submit]");
 
@@ -215,7 +189,7 @@ class PlaywrightE2ETest {
         assertThat(invalidFeedback("Логин должен быть от 3 до 50 символов")).isVisible();
         assertThat(invalidFeedback("Некорректный email")).isVisible();
         assertThat(invalidFeedback("Пароль должен быть от 6 до 72 символов")).isVisible();
-        assertThat(page.locator("input[name=username]")).hasValue("ab");   // введённое не потерялось
+        assertThat(page.locator("input[name=username]")).hasValue("ab");
     }
 
     @Test
@@ -232,12 +206,9 @@ class PlaywrightE2ETest {
         assertThat(page.locator("h1")).hasText("403");
         assertThat(page.locator("h4")).hasText("Доступ запрещён");
 
-        // в меню студента нет админских пунктов
         assertThat(page.locator("nav a[href='/students']")).hasCount(0);
         assertThat(page.locator("nav a[href='/teachers']")).hasCount(0);
     }
-
-    // ---------------------------------------------------------------- вспомогательные методы
 
     private String url(String path) {
         return "http://localhost:" + port + path;

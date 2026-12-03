@@ -39,7 +39,6 @@ public class TeacherService {
         return repository.save(t);
     }
 
-    /** REST-обновление: связь с учётной записью не теряется. */
     public Teacher update(Teacher t) {
         if (t.getId() != null) {
             repository.findById(t.getId()).ifPresent(old -> t.setUserId(old.getUserId()));
@@ -47,7 +46,6 @@ public class TeacherService {
         return repository.save(t);
     }
 
-    /** Обновление из формы админа: имя, фамилия, предмет. */
     public Teacher updateDetails(Long id, Teacher form) {
         Teacher t = getById(id);
         t.setFirstName(form.getFirstName().trim());
@@ -56,7 +54,6 @@ public class TeacherService {
         return repository.save(t);
     }
 
-    /** Преподаватель + учётная запись с ролью ROLE_TEACHER. */
     @Transactional
     public Teacher createWithAccount(TeacherCreateForm f) {
         User u = userService.createAccount(f.getUsername(), f.getEmail(), f.getPassword(), "ROLE_TEACHER");
@@ -68,7 +65,6 @@ public class TeacherService {
         return repository.save(t);
     }
 
-    /** Создаёт учётную запись для уже существующего преподавателя (из ЛР2). */
     @Transactional
     public void attachAccount(Long teacherId, AccountForm f) {
         Teacher t = getById(teacherId);
@@ -80,7 +76,6 @@ public class TeacherService {
         repository.save(t);
     }
 
-    /** Удаляет преподавателя и его учётную запись (курсы остаются без преподавателя). */
     @Transactional
     public void delete(Long id) {
         Optional<Teacher> t = repository.findById(id);
